@@ -75,7 +75,6 @@
         <div class="main-container">
             <div class="main wrapper clearfix">
                 <article>
-                    </section>
                     <section id="cites">
                     </section>
                     <section id="links">
@@ -89,23 +88,7 @@
                         <form id="cite-box">
                             <textarea rows="7" cols="70" id="text-box"></textarea>
                         </form>
-                        <p class="intro">Paste a citation in the box above.  A query will be made to CrossRef to attempt to find a DOI for the citation.  A second query will be made to a link resolver to attempt to find a full text link for the citation.  Clear the box or paste a new citation to start over.  This demo uses the <a href="http://search.labs.crossref.org/help/api">CrossRef metadata search.</p>
-                    </section>
-                    <section>
-                        <div id="disqus_thread"></div>
-                        <script type="text/javascript">
-                            /* * * CONFIGURATION VARIABLES: EDIT BEFORE PASTING INTO YOUR WEBPAGE * * */
-                            var disqus_shortname = 'citationfinderdemo'; // required: replace example with your forum shortname
-
-                            /* * * DON'T EDIT BELOW THIS LINE * * */
-                            (function() {
-                                var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-                                dsq.src = 'http://' + disqus_shortname + '.disqus.com/embed.js';
-                               (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-                            })();
-                        </script>
-                        <noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-                        <a href="http://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+                        <p class="intro">Paste a citation in the box above.  A query will be made to CrossRef to attempt to find a DOI for the citation.  A second query will be made to a link resolver to attempt to find a full text link for the citation.  Clear the box or paste a new citation to start over.  This demo uses the <a href="http://search.labs.crossref.org/help/api"/>CrossRef metadata search.</p>
                     </section>
                     <footer>
                     </footer>
@@ -154,14 +137,13 @@
         <script id="linkTemplate" type="text/x-jQuery-tmpl">
              <hr/>
             <h5>${library} access</h5>
-            <p>Full text available from <a href="${url}">
-                ${provider}</a>
+            <p><a href="${url}">Check for full text</a>
             </p>
             <hr/>
         </script>
         <script id="noHoldingsTemplate" type="text/x-jQuery-tmpl">
              <hr/>
-            <p>A full text link can not be found.  Brown University users can <a href="http://library.brown.edu/easyarticle/?${query}">request via easyArticle</a>.
+            <p>A full text link can not be found.  CUNY users can <a href="http://library.brown.edu/easyarticle/?${query}">request via easyArticle</a>.
             </p>
             <hr/>
         </script>
@@ -223,7 +205,7 @@
                                   return false;
                               } else {
                                   $('#cites').html($('#citationsTemplate').tmpl(data.cites));
-                                  getElectronicHoldings(link.doi);
+                                  getElectronicHoldings(data.cites);
                               };
                             });
                         };
@@ -244,29 +226,32 @@
                 $('#links').empty();
             };
 
-            //clear results when new citation is pated.
+            //clear results when new citation is pasted.
             $("textarea").bind('paste', function(e) {
                 clearFound();
             });
 
-            //Get holdings from 360link.
-            function getElectronicHoldings(doi) {
-                var ourl = 'doi=' + doi;
-                var libCode = $('#library-code').text();
-		//var baseResolver = 'http://damp-tor-3124.herokuapp.com/';
-		var baseResolver = window.location.origin + '/resolve/';
-                if (libCode !== '') {
-                    baseResolver = baseResolver + libCode + '/';
-		};
-		get360Link(baseResolver + '?' + ourl)
-                //Should add logic to detect when link resolver fails.
-                //jsonFetch(baseResolver + '?' + ourl + '&output=json&callback=?', {}, process360LinkHoldings);
-	    };
+            //Get holdings from SFX.
+            function getElectronicHoldings(cite) {
+                var first = cite.shift();
+                var doi = first.doi
+                var atitle = first.title
+                
+                var ourl = 'doi=' + doi + '&' + 'atitle=' + atitle + '&' + 'year=' + first.year;
+            
+                var baseResolver = window.location.origin + '/resolve';
+                var fullResolver = baseResolver + '?' + ourl
+                fullResolver = fullResolver.replace(/\s/g,"%20");
+                console.debug(fullResolver);
+                getSFXLink(fullResolver)
+                        //Should add logic to detect when link resolver fails.
+                        //jsonFetch(baseResolver + '?' + ourl + '&output=json&callback=?', {}, process360LinkHoldings);
+        };
 
-	    function get360Link(ourl) {
-		//error checking would be better
-		$.getJSON(ourl, function(data) {
-		    if ((data.url != undefined) && (data.url != null)) {
+        function getSFXLink(ourl) {
+        //error checking would be better
+        $.getJSON(ourl, function(data) {
+            if ((data.url != undefined) && (data.url != null)) {
 			$('#links').html($('#linkTemplate').tmpl(data));
                         $('#spinner').hide();
 		    } else {

@@ -31,7 +31,7 @@ def fetch_links(query):
         print "#ERROR citation lookup failed %s." % cleaned
         raise Exception("Crossref request failed")
     match_dict = json.loads(resp.content)
-    print "#INFO %s." % match_dict
+    # print "#INFO %s." % match_dict
     results = match_dict.get('results')
     ok = match_dict.get('query_ok')
     found = [r for r in results if r.get('match') is True]
@@ -63,6 +63,38 @@ def fetch_doi(doi):
         print "#ERROR DOI lookup failed for %s." % doi
         return {}
 
+def fetch_sfx_link(query):
+    cite = query['cites'][0]
+    main_url = 'http://sfx.cuny.edu:9003/sfx_local'
+    cite_format = {}
+    cite_format['year'] = cite['year']
+    cite_format['doi'] = cite['doi']
+    cite_format['atitle'] = cite['title']
+    cite_format['genre'] = 'article'
+    test = requests.get(main_url, params=cite_format)
+    return test.url
+
+
+
+
+    # request_setup = {'__char_set': ['utf8'],
+    #  'atitle': title,
+    #  'au': author,
+    #  'aufirst': au_first,
+    #  'aulast': au_last,
+    #  'date': date,
+    #  'genre': 'article',
+    #  'issn': issn,
+    #  'issue': issue,
+    #  'pages': pages,
+    #  'pid': ['info:sid/gale:ugnid:cuny_hunter'],
+    #  'sid': 'Thomson Gale',
+    #  'spage': ['182'],
+    #  'title': journal_title,
+    #  'volume': volume}
+
+
+
 if __name__ == "__main__":
     d = '10.1021/mp050023q'
     meta = fetch_doi(d)
@@ -73,5 +105,10 @@ if __name__ == "__main__":
 Dendrimers as drugs: discovery and preclinical and clinical development of dendrimer-based microbicides for HIV and STI prevention
 …, P Karellas, SA Henderson, M Giannis… - Molecular …, 2005 - ACS Publications
 """
+    cite2 = """
+    A Bayesian approach to star-galaxy classification
+    """
+
     cites = cite
-    pprint(fetch_links(cites))
+    # pprint(fetch_links(cites))
+    print fetch_sfx_link(fetch_links(cites))
